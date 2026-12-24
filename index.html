@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>日常小习惯探测器 · 薛定谔的羊驼</title>
+<style>
+  :root{
+    --bg1:#0b1026; --bg2:#1a0f2e; --card:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.12); --txt:#eef1ff; --sub:#9aa3c7;
+    --pink:#ff5fa2; --cyan:#5ce1e6; --violet:#a78bfa; --amber:#ffc857; --green:#5ee6a8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--txt); background:
+      radial-gradient(1200px 700px at 15% -10%, #2a1a5e 0%, transparent 60%),
+      radial-gradient(900px 600px at 110% 10%, #4a1747 0%, transparent 55%),
+      linear-gradient(160deg,var(--bg1),var(--bg2));
+    background-attachment:fixed; min-height:100vh; display:flex; justify-content:center;
+    padding:24px 16px 48px;
+  }
+  .app{width:100%; max-width:560px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:22px;
+    padding:26px 22px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .fade{animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.12em;
+    color:var(--sub); text-transform:uppercase; margin-bottom:14px}
+  .tag i{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink)}
+  h1{font-size:28px;line-height:1.3;margin:0 0 12px;font-weight:800;
+    background:linear-gradient(100deg,#fff 10%,#ffc2e0 45%,#a5b4ff 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--sub);font-size:14.5px;line-height:1.75;margin:0 0 20px}
+  .lead b{color:var(--txt)}
+  .rules{display:grid;gap:10px;margin:0 0 22px}
+  .rule{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#cfd5f5;line-height:1.6}
+  .rule span{flex:0 0 22px;height:22px;border-radius:7px;display:grid;place-items:center;
+    background:rgba(167,139,250,.18);border:1px solid rgba(167,139,250,.35);font-size:12px}
+  .btn{
+    width:100%;border:0;border-radius:15px;padding:16px;font-size:16px;font-weight:700;cursor:pointer;
+    color:#160a1f;background:linear-gradient(100deg,#ff8fc0,#a78bfa 55%,#5ce1e6);
+    box-shadow:0 12px 30px rgba(167,139,250,.35); transition:transform .12s ease,filter .12s ease;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+
+  .modes{display:grid;gap:12px;margin:0 0 18px}
+  .mode{
+    text-align:left;width:100%;border:1px solid var(--line);background:rgba(255,255,255,.035);
+    color:var(--txt);border-radius:16px;padding:16px;cursor:pointer;transition:.15s;font-family:inherit;
+    display:flex;align-items:center;gap:14px;
+  }
+  .mode:hover{background:rgba(255,255,255,.08);border-color:rgba(167,139,250,.5);transform:translateY(-1px)}
+  .mode .ico{font-size:26px;flex:0 0 34px;text-align:center}
+  .mode .tt{font-size:16px;font-weight:750;margin-bottom:3px}
+  .mode .dd{font-size:12.5px;color:var(--sub);line-height:1.5}
+  .mode .pill{margin-left:auto;font-size:11px;color:#d9d2ff;background:rgba(167,139,250,.18);
+    border:1px solid rgba(167,139,250,.4);border-radius:99px;padding:3px 9px;white-space:nowrap}
+
+  .prog{height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:20px}
+  .prog i{display:block;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#ff5fa2,#a78bfa,#5ce1e6);transition:width .3s ease}
+  .qmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:10px}
+  .qtitle{font-size:20px;font-weight:750;line-height:1.55;margin:0 0 20px}
+  .opts{display:grid;gap:11px}
+  .opt{
+    text-align:left;width:100%;border:1px solid var(--line);background:rgba(255,255,255,.035);
+    color:var(--txt);border-radius:14px;padding:15px 16px;font-size:15px;line-height:1.5;cursor:pointer;
+    transition:.15s; font-family:inherit;
+  }
+  .opt:hover{background:rgba(255,255,255,.08);border-color:rgba(167,139,250,.5);transform:translateY(-1px)}
+  .opt:active{transform:scale(.99)}
+
+  .verdict{font-size:26px;font-weight:850;line-height:1.35;margin:6px 0 8px}
+  .verdict em{font-style:normal;background:linear-gradient(100deg,#ff8fc0,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--sub);font-size:14px;line-height:1.7}
+  .bars{display:grid;gap:9px;margin:18px 0 6px}
+  .bar{display:grid;grid-template-columns:104px 1fr 52px;align-items:center;gap:10px;font-size:12.5px}
+  .bar .n{color:#cfd5f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .t{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar .t i{display:block;height:100%;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .bar .v{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+  .bar.hot .n{color:#fff;font-weight:700}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
+  .stat b{display:block;font-size:20px;font-weight:850;margin-bottom:3px}
+  .stat span{font-size:11px;color:var(--sub);line-height:1.4;display:block}
+  .note{font-size:12.5px;color:#8f97bd;line-height:1.7;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .actions{display:grid;gap:10px;margin-top:18px}
+  .kicker{font-size:12px;color:var(--sub);letter-spacing:.08em;text-transform:uppercase;margin:22px 0 8px}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+
+  .scorebox{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
+  .scorehead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+  .scorehead .k{font-size:12px;color:var(--sub);letter-spacing:.06em}
+  .scorehead .v{font-size:34px;font-weight:900;line-height:1;
+    background:linear-gradient(100deg,#ff8fc0,#a78bfa 60%,#5ce1e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .scorehead .v small{font-size:13px;font-weight:600;color:var(--sub);margin-left:2px;-webkit-text-fill-color:var(--sub)}
+  .gauge{height:11px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;position:relative;margin-bottom:6px}
+  .gauge i{display:block;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1);
+    background:linear-gradient(90deg,#5ce1e6,#5ee6a8,#ffc857,#ff9f6e,#ff5fa2)}
+  .gauge-scale{display:flex;justify-content:space-between;font-size:10.5px;color:#7b84ab;margin-bottom:14px}
+  .dim{display:grid;grid-template-columns:86px 1fr 40px;align-items:center;gap:9px;font-size:12.5px;margin-bottom:8px}
+  .dim .n{color:#cfd5f5}
+  .dim .t{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .dim .t i{display:block;height:100%;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .dim .v{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+  .kinsey{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;color:#cfd5f5}
+  .kinsey b{color:#fff;font-size:15px}
+  .grade{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;background:rgba(167,139,250,.18);
+    border:1px solid rgba(167,139,250,.4);color:#d9d2ff;margin-left:6px;vertical-align:middle}
+  .modebadge{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:2px 9px;margin-left:8px}
+  @media(max-width:420px){ .bar{grid-template-columns:92px 1fr 46px} .dim{grid-template-columns:74px 1fr 36px} }
+</style>
+</head>
+<body>
+<div class="app"><div class="card" id="card"></div></div>
+
+<script>
+/* ============ 模型：8 个互斥假设 + 先验 ============ */
+const HYP = [
+  {id:'H1', name:'纯直男',        prior:0.860, color:'#5ce1e6', kinsey:0},
+  {id:'H2', name:'直男+流动玩法', prior:0.050, color:'#5ee6a8', kinsey:1},
+  {id:'H3', name:'双·偏女',       prior:0.025, color:'#ffc857', kinsey:1.5},
+  {id:'H4', name:'双·偏男',       prior:0.012, color:'#ff9f6e', kinsey:3.5},
+  {id:'H5', name:'同性恋',        prior:0.020, color:'#ff5fa2', kinsey:5.5},
+  {id:'H6', name:'泛性恋',        prior:0.013, color:'#a78bfa', kinsey:4},
+  {id:'H7', name:'无性恋/灰色',   prior:0.005, color:'#8f97bd', kinsey:3},
+  {id:'H8', name:'探索中·未定型', prior:0.015, color:'#7dd3fc', kinsey:3}
+];
+
+/* 每选项: t=文案, w=8假设似然, d=[同性吸引,异性吸引,性别表达,探索度] 0-3 */
+/* ===== 快速版 8 题：全是日常小细节，不直接问取向 ===== */
+const Q_BASE = [
+  { q:'刷短视频时，一个男生的镜头让你停了两秒——通常是哪种“停”？', opts:[
+    {t:'手滑停的，划走就忘了', w:[1.8,1.2,0.9,0.7,0.6,0.8,1.0,0.9], d:[0,2,0,0]},
+    {t:'哦，长得还行，看看穿搭', w:[1.1,1.3,1.2,1.1,1.1,1.2,1.0,1.2], d:[1,2,1,1]},
+    {t:'会倒回去再看一遍', w:[0.6,1.0,1.4,1.5,1.8,1.6,0.8,1.3], d:[2,1,1,1]},
+    {t:'截图，存下来', w:[0.4,0.8,1.2,1.4,2.3,1.7,0.6,1.1], d:[3,0,1,1]}
+  ]},
+  { q:'你手机相册往下滑，最近存的图里最多的是？', opts:[
+    {t:'风景、猫猫、表情包', w:[1.6,1.2,0.9,0.8,0.7,0.9,1.0,0.9], d:[0,2,0,0]},
+    {t:'好看的人，男女都有', w:[1.0,1.3,1.2,1.2,1.2,1.4,1.0,1.2], d:[1,2,1,1]},
+    {t:'好看的男生居多', w:[0.5,1.0,1.3,1.5,1.9,1.6,0.8,1.2], d:[3,1,1,1]},
+    {t:'我自己穿裙子的照片', w:[0.4,1.5,1.2,1.2,1.4,1.4,0.9,1.3], d:[1,1,3,1]}
+  ]},
+  { q:'洗澡的时候，你会不会对着镜子多看看自己？', opts:[
+    {t:'不会，洗完就走', w:[1.7,1.2,0.9,0.8,0.7,0.9,1.0,0.9], d:[0,2,0,0]},
+    {t:'会看，看看有没有练出来', w:[1.2,1.3,1.1,1.1,1.1,1.2,1.0,1.1], d:[1,2,1,1]},
+    {t:'会，还挺享受', w:[0.8,1.2,1.3,1.3,1.4,1.4,0.9,1.3], d:[2,1,2,1]},
+    {t:'会想：这身材穿裙子应该好看', w:[0.4,1.5,1.3,1.3,1.5,1.5,0.8,1.3], d:[1,1,3,1]}
+  ]},
+  { q:'室友/兄弟凑近跟你说话，你的第一反应？', opts:[
+    {t:'没感觉，正常聊', w:[1.8,1.2,0.9,0.8,0.7,0.9,1.0,0.9], d:[0,2,0,0]},
+    {t:'会下意识退半步', w:[1.5,1.2,1.0,1.0,0.9,1.0,1.0,1.0], d:[0,2,0,0]},
+    {t:'有点不自在，但说不上来', w:[0.9,1.2,1.2,1.2,1.3,1.3,1.0,1.5], d:[1,2,0,2]},
+    {t:'其实不太介意，甚至有点开心', w:[0.5,1.0,1.3,1.4,1.7,1.5,0.8,1.3], d:[2,1,0,1]}
+  ]},
+  { q:'你一般用什么当手机壁纸 / 锁屏？', opts:[
+    {t:'风景、动漫、纯色', w:[1.6,1.2,0.9,0.8,0.8,0.9,1.0,0.9], d:[0,2,0,0]},
+    {t:'女朋友 / 喜欢的女生', w:[1.7,1.2,0.9,0.7,0.5,0.8,1.0,0.8], d:[0,3,0,0]},
+    {t:'自己喜欢的明星 / 纸片人', w:[1.0,1.3,1.2,1.2,1.3,1.4,1.0,1.2], d:[1,2,1,1]},
+    {t:'一个我觉得很好看的男生', w:[0.5,1.0,1.3,1.5,1.9,1.6,0.8,1.2], d:[3,1,1,1]}
+  ]},
+  { q:'走在路上，你的目光更容易被谁吸走？', opts:[
+    {t:'长发、裙子，女生', w:[1.7,1.3,0.9,0.7,0.5,0.8,1.0,0.8], d:[0,3,0,0]},
+    {t:'看情况，好看的都看', w:[0.9,1.3,1.2,1.2,1.2,1.4,1.0,1.2], d:[2,2,1,1]},
+    {t:'会看男生的肩、手、走路的样子', w:[0.5,1.0,1.3,1.5,1.9,1.6,0.8,1.2], d:[3,1,1,1]},
+    {t:'主要看别人的穿搭，不分男女', w:[1.1,1.4,1.1,1.1,1.1,1.2,1.0,1.2], d:[1,2,2,1]}
+  ]},
+  { q:'如果好朋友半开玩笑地说“要不咱俩凑合算了”，你会？', opts:[
+    {t:'笑骂一句滚', w:[1.8,1.1,0.9,0.8,0.7,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'打个哈哈就过去了', w:[1.1,1.3,1.1,1.1,1.1,1.2,1.0,1.2], d:[1,2,0,1]},
+    {t:'心里会咯噔一下', w:[0.7,1.1,1.3,1.3,1.5,1.4,0.9,1.5], d:[2,1,0,2]},
+    {t:'顺着说“行啊”，其实有点认真', w:[0.4,0.9,1.3,1.5,2.0,1.6,0.7,1.4], d:[3,1,0,1]}
+  ]},
+  { q:'你衣柜里最“不像男生”的一件衣服是？', opts:[
+    {t:'没有，全是常规男装', w:[1.7,1.1,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'一件有点花的衬衫或外套', w:[1.3,1.3,1.1,1.1,1.1,1.1,1.0,1.1], d:[1,2,1,1]},
+    {t:'一条裙子 / 丝袜 / 很修身的衣服', w:[0.5,1.6,1.2,1.2,1.3,1.4,0.9,1.2], d:[1,1,3,1]},
+    {t:'不止一件，我还挺常穿', w:[0.3,1.8,1.3,1.3,1.4,1.5,0.8,1.2], d:[1,1,3,1]}
+  ]}
+];
+
+/* ===== 完整版追加 16 题（同样是细节，不直接问） ===== */
+const Q_EXTRA = [
+  { q:'你打游戏时选角色，会优先选？', opts:[
+    {t:'强就行，性别无所谓', w:[1.5,1.3,1.1,1.1,1.1,1.2,1.1,1.1], d:[0,2,0,1]},
+    {t:'优先选好看的女性角色', w:[1.7,1.3,0.9,0.7,0.5,0.8,1.0,0.8], d:[0,3,0,0]},
+    {t:'优先选帅气的男性角色', w:[0.8,1.2,1.2,1.3,1.5,1.4,1.0,1.2], d:[2,2,1,1]},
+    {t:'专门选那种很漂亮的男生', w:[0.5,1.1,1.3,1.4,1.8,1.6,0.8,1.2], d:[3,1,1,1]}
+  ]},
+  { q:'你一个人在外面吃饭，会更愿意坐？', opts:[
+    {t:'角落、面壁，随便', w:[1.4,1.3,1.1,1.1,1.1,1.2,1.1,1.1], d:[0,2,0,1]},
+    {t:'靠窗，看风景', w:[1.3,1.3,1.1,1.1,1.1,1.1,1.1,1.1], d:[0,2,0,1]},
+    {t:'能看到别人的位置', w:[1.0,1.3,1.2,1.2,1.2,1.3,1.0,1.2], d:[1,2,1,1]},
+    {t:'能看到好看的人的位置', w:[0.8,1.2,1.3,1.3,1.5,1.4,0.9,1.2], d:[2,2,1,1]}
+  ]},
+  { q:'你有没有偷偷试过用不一样的语气说话？', opts:[
+    {t:'没有，正常说话', w:[1.7,1.2,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'试过，觉得好玩', w:[1.1,1.3,1.2,1.2,1.2,1.2,1.0,1.3], d:[1,2,1,2]},
+    {t:'试过，而且觉得那个声音更像自己', w:[0.6,1.2,1.3,1.3,1.4,1.4,0.9,1.6], d:[1,1,3,2]},
+    {t:'会，有时候故意这样', w:[0.5,1.4,1.3,1.3,1.4,1.4,0.9,1.3], d:[1,1,3,1]}
+  ]},
+  { q:'你刷到“男生化妆 / 护肤”的内容，会？', opts:[
+    {t:'直接划走', w:[1.6,1.1,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'看看，但不一定学', w:[1.1,1.3,1.1,1.1,1.1,1.1,1.0,1.1], d:[1,2,1,1]},
+    {t:'会收藏，自己试过', w:[0.6,1.3,1.2,1.2,1.3,1.3,0.9,1.2], d:[1,2,3,1]},
+    {t:'我比博主还会', w:[0.4,1.5,1.3,1.3,1.4,1.4,0.8,1.2], d:[1,1,3,1]}
+  ]},
+  { q:'你跟朋友聊起“理想型”时，通常描述的是？', opts:[
+    {t:'温柔、好看、聊得来——默认是女生', w:[1.8,1.3,0.8,0.6,0.4,0.7,1.0,0.7], d:[0,3,0,0]},
+    {t:'性格为主，性别没想过', w:[1.1,1.3,1.2,1.2,1.2,1.4,1.0,1.3], d:[1,2,0,2]},
+    {t:'有时候会说“只要好看就行”', w:[0.8,1.2,1.3,1.3,1.5,1.6,0.9,1.4], d:[2,2,1,2]},
+    {t:'我说过“好看的男生也行”', w:[0.4,0.9,1.3,1.5,2.0,1.7,0.7,1.3], d:[3,1,1,1]}
+  ]},
+  { q:'你一个人在家无聊的时候，最可能干的是？', opts:[
+    {t:'打游戏、刷视频', w:[1.6,1.2,0.9,0.8,0.8,0.9,1.0,0.9], d:[0,2,0,0]},
+    {t:'收拾自己，研究穿搭', w:[0.9,1.4,1.1,1.1,1.1,1.2,1.0,1.2], d:[1,2,2,1]},
+    {t:'试穿、拍照、研究妆造', w:[0.5,1.5,1.2,1.2,1.3,1.4,0.9,1.2], d:[1,1,3,1]},
+    {t:'看一些自己平时不好意思说出口的东西', w:[0.7,1.1,1.3,1.4,1.5,1.4,0.9,1.6], d:[2,1,1,2]}
+  ]},
+  { q:'别人夸你“皮肤好 / 手好看 / 眼睛好看”，你会？', opts:[
+    {t:'没啥感觉，谢谢就完了', w:[1.6,1.2,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'挺开心，会记住', w:[1.0,1.3,1.2,1.2,1.2,1.3,1.0,1.3], d:[1,2,1,1]},
+    {t:'会想“那是不是也可以更好看”', w:[0.7,1.2,1.3,1.3,1.4,1.4,0.9,1.4], d:[1,2,3,1]},
+    {t:'会顺势想：那穿裙子应该也不错', w:[0.4,1.4,1.3,1.3,1.5,1.5,0.8,1.3], d:[1,1,3,1]}
+  ]},
+  { q:'你看到一对同性情侣，第一反应是？', opts:[
+    {t:'没什么感觉，正常', w:[1.4,1.3,1.1,1.1,1.1,1.2,1.1,1.1], d:[0,2,0,1]},
+    {t:'会多看两眼，好奇', w:[1.0,1.3,1.2,1.2,1.3,1.3,1.0,1.3], d:[1,2,0,2]},
+    {t:'会觉得“挺好的”', w:[0.8,1.2,1.3,1.3,1.5,1.4,0.9,1.2], d:[2,2,0,1]},
+    {t:'会想“我是不是也可以”', w:[0.5,1.0,1.3,1.4,1.8,1.6,0.8,1.5], d:[3,1,0,2]}
+  ]},
+  { q:'你在网上发过最“不像直男”的内容是？', opts:[
+    {t:'没发过，我很普通', w:[1.7,1.2,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'一张角度奇怪的帅照', w:[1.2,1.3,1.1,1.1,1.1,1.2,1.0,1.1], d:[1,2,1,1]},
+    {t:'穿裙子 / 丝袜 / 化妆的照片', w:[0.5,1.6,1.2,1.2,1.3,1.4,0.9,1.2], d:[1,1,3,1]},
+    {t:'发过“我是 gay”之类的玩笑', w:[0.6,1.2,1.3,1.3,1.5,1.4,0.9,1.6], d:[2,1,1,2]}
+  ]},
+  { q:'你被同性盯着看，会？', opts:[
+    {t:'不舒服，会避开', w:[1.5,1.2,1.0,1.0,1.0,1.0,1.0,1.0], d:[0,2,0,0]},
+    {t:'无所谓，看就看', w:[1.4,1.3,1.1,1.1,1.1,1.2,1.1,1.1], d:[0,2,0,1]},
+    {t:'会好奇他为什么看我', w:[0.9,1.3,1.2,1.2,1.3,1.3,1.0,1.4], d:[2,2,0,2]},
+    {t:'会有点心跳加速', w:[0.4,0.9,1.3,1.5,2.0,1.6,0.7,1.3], d:[3,1,0,1]}
+  ]},
+  { q:'你一个人睡觉的时候，会抱着什么吗？', opts:[
+    {t:'不抱，仰着睡', w:[1.6,1.2,0.9,0.8,0.8,0.9,1.0,0.9], d:[0,2,0,0]},
+    {t:'抱枕头 / 被子', w:[1.2,1.3,1.1,1.1,1.1,1.2,1.0,1.1], d:[0,2,0,1]},
+    {t:'会想象有个人在旁边', w:[0.9,1.2,1.3,1.3,1.4,1.4,0.9,1.5], d:[2,2,0,2]},
+    {t:'会想那个人的样子，有时候是男生', w:[0.4,0.9,1.3,1.5,2.0,1.6,0.7,1.4], d:[3,1,0,2]}
+  ]},
+  { q:'你刷到“男生之间很亲密”的片段，会？', opts:[
+    {t:'划走，没兴趣', w:[1.7,1.1,0.9,0.8,0.8,0.9,1.0,0.9], d:[0,2,0,0]},
+    {t:'看一眼，觉得兄弟情挺好', w:[1.2,1.3,1.1,1.1,1.1,1.2,1.0,1.1], d:[1,2,0,1]},
+    {t:'会看完，有点羡慕', w:[0.6,1.0,1.3,1.4,1.6,1.4,0.8,1.4], d:[2,1,0,1]},
+    {t:'会反复看，有点代入', w:[0.3,0.7,1.2,1.4,2.2,1.6,0.6,1.2], d:[3,0,0,1]}
+  ]},
+  { q:'你挑衣服的时候，最看重？', opts:[
+    {t:'舒服、耐脏', w:[1.6,1.2,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'显身材、显气质', w:[1.1,1.3,1.2,1.2,1.2,1.3,1.0,1.2], d:[1,2,2,1]},
+    {t:'版型、颜色，能穿出味道', w:[0.8,1.3,1.3,1.3,1.3,1.4,0.9,1.3], d:[1,2,3,1]},
+    {t:'能不能穿出“那种”感觉', w:[0.5,1.4,1.3,1.3,1.5,1.5,0.8,1.4], d:[2,1,3,2]}
+  ]},
+  { q:'你在朋友圈 / 空间发照片的频率？', opts:[
+    {t:'很少发，懒得弄', w:[1.5,1.2,1.0,0.9,0.9,1.0,1.0,0.9], d:[0,2,0,0]},
+    {t:'偶尔发，主要是生活', w:[1.3,1.3,1.1,1.1,1.1,1.1,1.1,1.1], d:[0,2,0,1]},
+    {t:'会发，会挑最好看的', w:[0.9,1.3,1.3,1.3,1.4,1.4,1.0,1.3], d:[1,2,2,1]},
+    {t:'发得挺勤，还研究过怎么拍', w:[0.6,1.3,1.3,1.3,1.5,1.5,0.9,1.3], d:[1,2,3,1]}
+  ]},
+  { q:'如果没有任何人会知道，你最想试的是？', opts:[
+    {t:'好像也没什么想试的', w:[1.6,1.2,0.9,0.8,0.8,0.9,1.0,0.9], d:[0,2,0,0]},
+    {t:'换个风格打扮一下', w:[1.0,1.4,1.1,1.1,1.1,1.2,1.0,1.2], d:[1,2,2,1]},
+    {t:'认真穿一次女装 / 化一次妆', w:[0.5,1.6,1.2,1.2,1.3,1.4,0.9,1.3], d:[1,1,3,2]},
+    {t:'和一个同性谈一次恋爱', w:[0.3,0.7,1.2,1.5,2.4,1.7,0.6,1.4], d:[3,1,0,2]}
+  ]},
+  { q:'你觉得自己身上最“不像典型直男”的地方是？', opts:[
+    {t:'没有，我就是典型直男', w:[2.0,1.1,0.8,0.7,0.6,0.8,1.0,0.8], d:[0,3,0,0]},
+    {t:'审美比较细腻', w:[1.1,1.4,1.1,1.1,1.1,1.2,1.0,1.2], d:[1,2,2,1]},
+    {t:'会打扮、会在意别人怎么看我', w:[0.8,1.3,1.3,1.3,1.4,1.4,0.9,1.3], d:[1,2,3,1]},
+    {t:'说不上来，就是觉得“不太一样”', w:[0.6,1.1,1.3,1.3,1.5,1.4,0.9,1.7], d:[2,1,1,3]}
+  ]}
+];
+
+/* ===== 猛男/熊系线：6 题，专门捕捉「块头大·壮实·厚实」这条 gay 路径 ===== */
+const Q_MASC = [
+  { q:'你健身（或想健身）的主要动力是？', opts:[
+    {t:'不练，或者随便动动', w:[1.6,1.1,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'为了健康 / 打球 / 体测', w:[1.4,1.2,1.0,1.0,1.0,1.0,1.0,1.0], d:[0,2,0,0]},
+    {t:'想要块头大一点、厚实一点', w:[0.9,1.1,1.3,1.4,1.7,1.5,0.9,1.2], d:[2,1,1,1]},
+    {t:'想要又壮又大只，最好能被人盯着看', w:[0.7,1.0,1.3,1.5,1.9,1.6,0.9,1.2], d:[2,1,1,1]}
+  ]},
+  { q:'刷到身材类内容，你的注意力更多在？', opts:[
+    {t:'不太看这类', w:[1.5,1.1,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'看动作、看教程', w:[1.4,1.2,1.0,1.0,1.0,1.0,1.0,1.0], d:[0,2,0,0]},
+    {t:'看那种块头很大的，会多看几眼', w:[0.9,1.1,1.3,1.4,1.8,1.5,0.9,1.2], d:[2,1,1,1]},
+    {t:'看那种很壮很壮的，会看很久', w:[0.7,1.0,1.3,1.4,2.0,1.6,0.9,1.2], d:[3,1,1,1]}
+  ]},
+  { q:'你有没有为了「让同性觉得我厉害」而练过？', opts:[
+    {t:'没有', w:[1.6,1.1,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'没特意想过', w:[1.4,1.2,1.0,1.0,1.0,1.0,1.0,1.0], d:[0,2,0,0]},
+    {t:'会有一点，想让兄弟服气', w:[1.1,1.3,1.2,1.2,1.3,1.3,1.0,1.2], d:[1,2,1,1]},
+    {t:'有，我想被男生注意', w:[0.6,0.9,1.3,1.5,2.2,1.7,0.8,1.2], d:[3,1,1,1]}
+  ]},
+  { q:'你更喜欢自己是什么体型？', opts:[
+    {t:'普通就行', w:[1.5,1.2,1.0,1.0,1.0,1.0,1.1,1.0], d:[0,2,0,0]},
+    {t:'精瘦、干净', w:[1.3,1.3,1.1,1.1,1.2,1.2,1.0,1.1], d:[1,2,1,1]},
+    {t:'有肌肉、线条明显', w:[1.0,1.2,1.3,1.3,1.5,1.4,1.0,1.2], d:[2,2,1,1]},
+    {t:'壮、大只、厚实 / 熊系', w:[0.8,1.0,1.3,1.4,1.9,1.5,0.9,1.2], d:[2,1,1,1]}
+  ]},
+  { q:'你欣赏的男性形象更接近？', opts:[
+    {t:'没什么特别欣赏的', w:[1.5,1.1,0.9,0.9,0.9,0.9,1.1,0.9], d:[0,2,0,0]},
+    {t:'干净、斯文、少年感', w:[1.2,1.3,1.2,1.2,1.3,1.3,1.0,1.2], d:[1,2,1,1]},
+    {t:'健身的、有力量的', w:[1.1,1.2,1.3,1.3,1.5,1.4,1.0,1.2], d:[2,2,1,1]},
+    {t:'块头大的、壮实的，看着就有安全感 / 心动', w:[0.8,1.0,1.3,1.4,1.9,1.5,0.9,1.2], d:[3,1,1,1]}
+  ]},
+  { q:'你会在意同性对你好身材的评价吗？', opts:[
+    {t:'不太在意', w:[1.5,1.2,1.0,1.0,1.0,1.0,1.1,1.0], d:[0,2,0,0]},
+    {t:'会开心，但就那样', w:[1.3,1.3,1.1,1.1,1.2,1.2,1.0,1.1], d:[1,2,1,1]},
+    {t:'挺在意，会记住', w:[1.0,1.2,1.3,1.3,1.5,1.4,1.0,1.3], d:[2,2,1,1]},
+    {t:'会想「他是不是在看我」', w:[0.7,1.0,1.3,1.4,1.9,1.6,0.9,1.3], d:[3,1,1,2]}
+  ]}
+];
+
+const Q_SHORT = Q_BASE.concat(Q_MASC.slice(0,2));
+const Q_ALL = Q_BASE.concat(Q_MASC).concat(Q_EXTRA);
+
+
+/* ============ 结果文案 ============ */
+const VERDICT = {
+  H1:{title:'铁血纯直男', emo:'🛡️', desc:'你的日常小习惯都老老实实待在“典型直男”这一格：看的是风景和猫猫，壁纸不是女朋友就是纯色，兄弟凑近也没感觉。偶尔的“好看”只是审美，不是心动。'},
+  H2:{title:'直男，但审美很自由', emo:'🎨', desc:'你大概率还是以女性为主要吸引对象，但你对异装、男娘、丝袜这些“玩法”并不排斥——它们更像兴趣和审美实验，而不是取向信号。你是那种“兄弟归兄弟，好看归好看”的人。'},
+  H3:{title:'双，偏女', emo:'🌗', desc:'你的吸引光谱是双向的，但重心明显落在女性这一侧。同性那边更像“偶尔有点感觉”，不是主航道。'},
+  H4:{title:'双，偏男', emo:'🌘', desc:'你两边都能被吸引，但同性这一侧的拉力更大一些。你可能还在和“我到底算什么”这个问题拉扯。'},
+  H5:{title:'彩虹旗选手', emo:'🌈', desc:'在模型里，同性吸引是你最强的信号。不管是女装、白丝那一路，还是健身、猛男、被男生注意那一路，那些被你当成“习惯”的小细节，都在指向同一个方向。'},
+  H6:{title:'泛性恋 · 看人不看性别', emo:'✨', desc:'对你来说“好看”和“喜欢”都不太受性别限制——你喜欢的是那个人本身。性别在你这里更像配色，不是门槛。'},
+  H7:{title:'无性恋 / 灰色谱系', emo:'🫧', desc:'你的吸引很淡，或者只在特定条件下出现。别人聊得热火朝天的时候，你可能只想安静地当个观众。'},
+  H8:{title:'探索中 · 薛定谔的取向', emo:'🧭', desc:'你还没给自己盖章，这很正常。你的答案不是“是”或“不是”，而是“还没定”——而这个状态本身，就是模型里最诚实的一格。'}
+};
+
+const state = {i:0, ans:[], mode:'short', list:[]};
+const card = document.getElementById('card');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderCover(){
+  card.className='card fade';
+  card.innerHTML = `
+    <div class="tag"><i></i>DAILY HABITS · v5.6</div>
+    <h1>日常小习惯探测器<br>薛定谔的羊驼</h1>
+    <p class="lead">不问你“是不是 gay”——只问一些<b>鸡毛蒜皮的小事</b>：<br>你停在哪、存了什么、会多看谁一眼。<br>8 个假设 + 贝叶斯引擎现场算给你看，<b>纯属图一乐</b>。</p>
+    <div class="modes">
+      <button class="mode" onclick="start('short')">
+        <div class="ico">⚡</div>
+        <div><div class="tt">快速版</div><div class="dd">10 道日常小题 · 一分钟出结果</div></div>
+        <div class="pill">10 题</div>
+      </button>
+      <button class="mode" onclick="start('full')">
+        <div class="ico">🔬</div>
+        <div><div class="tt">完整版</div><div class="dd">30 道题 · 覆盖吸引/行为/认同全维度</div></div>
+        <div class="pill">30 题</div>
+      </button>
+    </div>
+    <div class="rules">
+      <div class="rule"><span>1</span><div>每题选一个最像你的答案，<b>凭第一反应</b></div></div>
+      <div class="rule"><span>2</span><div>题目都是日常细节，<b>没有标准答案</b></div></div>
+      <div class="rule"><span>3</span><div>结果给出<b>量化评分</b>：彩虹指数、Kinsey 分、四维得分</div></div>
+    </div>
+    <div class="note" style="border:0;padding-top:0">性取向只有本人说了算。这个网页只是把“分析过程”做成了能玩的东西。</div>
+  `;
+}
+
+function start(mode){
+  state.mode = mode;
+  state.list = mode==='short' ? Q_SHORT : Q_ALL;
+  state.i=0; state.ans=[];
+  renderQ();
+}
+
+function renderQ(){
+  const q = state.list[state.i];
+  const total = state.list.length;
+  const pct = Math.round(state.i / total * 100);
+  const label = state.mode==='short' ? '快速版' : '完整版';
+  card.className='card fade';
+  card.innerHTML = `
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="qmeta"><span>第 ${state.i+1} / ${total} 题 · ${label}</span><span>${pct}%</span></div>
+    <div class="qtitle">${esc(q.q)}</div>
+    <div class="opts">
+      ${q.opts.map((o,oi)=>`<button class="opt" onclick="pick(${oi})">${esc(o.t)}</button>`).join('')}
+    </div>
+    <div class="actions"><button class="btn ghost" onclick="back()" ${state.i===0?'style="opacity:.35;pointer-events:none"':''}>← 上一题</button></div>
+  `;
+}
+
+function pick(oi){
+  state.ans[state.i] = oi;
+  if(state.i < state.list.length-1){ state.i++; renderQ(); }
+  else { state.i = state.list.length; renderResult(); }
+}
+function back(){ if(state.i>0){ state.i--; renderQ(); } }
+
+function compute(){
+  let post = HYP.map(h=>h.prior);
+  state.ans.forEach((oi, qi)=>{
+    const w = state.list[qi].opts[oi].w;
+    post = post.map((p,i)=>p*w[i]);
+  });
+  const z = post.reduce((a,b)=>a+b,0);
+  return post.map(p=>p/z);
+}
+
+function dims(){
+  const max = state.list.length*3;
+  let s=[0,0,0,0];
+  state.ans.forEach((oi, qi)=>{
+    const d = state.list[qi].opts[oi].d;
+    for(let k=0;k<4;k++) s[k]+=d[k];
+  });
+  return s.map(v=>Math.round(v/max*100));
+}
+
+function renderResult(){
+  const post = compute();
+  const idx = post.indexOf(Math.max(...post));
+  const top = HYP[idx];
+  const pGay = post[4];
+  const pNonHet = post[2]+post[3]+post[4]+post[5];
+  const pNonPure = 1 - post[0];
+  const kinsey = post.reduce((a,p,i)=>a+p*HYP[i].kinsey, 0);
+  const rainbow = Math.round(kinsey/6*100);
+  const d = dims();
+  const v = VERDICT[top.id];
+  const total = state.list.length;
+  const label = state.mode==='short' ? '快速版' : '完整版';
+
+  const grade = rainbow < 15 ? '稳如泰山' : rainbow < 35 ? '略有涟漪' : rainbow < 55 ? '半弯半直' : rainbow < 75 ? '彩虹预警' : '彩虹本虹';
+
+  const bars = HYP.map((h,i)=>{
+    const p = post[i];
+    return `<div class="bar ${i===idx?'hot':''}">
+      <div class="n">${h.name}</div>
+      <div class="t"><i style="width:${Math.max(1,Math.round(p*100))}%;background:${h.color}"></i></div>
+      <div class="v">${(p*100).toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+
+  const dimsHtml = [
+    ['同性吸引', d[0], '#ff5fa2'],
+    ['异性吸引', d[1], '#5ce1e6'],
+    ['性别表达', d[2], '#a78bfa'],
+    ['探索度',   d[3], '#ffc857']
+  ].map(([n,val,c])=>`<div class="dim">
+      <div class="n">${n}</div>
+      <div class="t"><i style="width:${Math.max(2,val)}%;background:${c}"></i></div>
+      <div class="v">${val}</div>
+    </div>`).join('');
+
+  const share = `我测出来是「${v.title}」🌈 彩虹指数 ${rainbow}/100，严格gay ${(pGay*100).toFixed(1)}%，非异性恋 ${(pNonHet*100).toFixed(1)}%。（${label}·${total}题）来试试？`;
+
+  card.className='card fade';
+  card.innerHTML = `
+    <div class="tag"><i></i>RESULT · 模型 v5.6<span class="modebadge">${label} · ${total}题</span></div>
+    <div style="font-size:40px;line-height:1">${v.emo}</div>
+    <div class="verdict"><em>${esc(v.title)}</em></div>
+    <div class="sub">${esc(v.desc)}</div>
+
+    <div class="scorebox">
+      <div class="scorehead">
+        <div>
+          <div class="k">彩虹指数 · 0 = 纯直 · 100 = 纯同</div>
+          <div class="v">${rainbow}<small>/100</small></div>
+        </div>
+        <div class="grade">${grade}</div>
+      </div>
+      <div class="gauge"><i style="width:${rainbow}%"></i></div>
+      <div class="gauge-scale"><span>直</span><span>双</span><span>弯</span></div>
+
+      <div class="kicker" style="margin:2px 0 10px">四维得分</div>
+      ${dimsHtml}
+
+      <div class="kinsey">Kinsey 分 <b>${kinsey.toFixed(2)}</b> / 6　<span style="color:#8f97bd">（0 纯异 · 6 纯同）</span></div>
+    </div>
+
+    <div class="three">
+      <div class="stat"><b style="color:#ff5fa2">${(pGay*100).toFixed(1)}%</b><span>严格 gay<br>Kinsey 5–6</span></div>
+      <div class="stat"><b style="color:#ffc857">${(pNonHet*100).toFixed(1)}%</b><span>非异性恋<br>双/同/泛</span></div>
+      <div class="stat"><b style="color:#5ee6a8">${(pNonPure*100).toFixed(1)}%</b><span>非纯直<br>含流动/探索</span></div>
+    </div>
+
+    <div class="kicker">8 个假设的后验分布</div>
+    <div class="bars">${bars}</div>
+
+    <div class="note">
+      彩虹指数 = Kinsey 期望值 ÷ 6 × 100；四维得分 = ${total} 题各维度选项分之和 ÷ 满分 ${total*3} × 100。<br>
+      数字来自 8 个假设 × ${total} 道题的贝叶斯更新；权重是主观拍的，<b>别当真</b>。
+    </div>
+
+    <div class="actions">
+      <div class="row">
+        <button class="btn" onclick="copyShare('${esc(share)}')">复制结果文案</button>
+        <button class="btn ghost" onclick="renderCover()">换模式 / 再测</button>
+      </div>
+    </div>
+    <div class="note" style="border:0;padding-top:4px">性取向只有本人说了算。本页仅供娱乐。</div>
+  `;
+}
+
+function copyShare(txt){
+  const done = ()=>{ const b=document.querySelector('.row .btn'); if(b){b.textContent='已复制 ✓'; setTimeout(()=>b.textContent='复制结果文案',1400);} };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallback(txt,done));
+  } else fallback(txt,done);
+}
+function fallback(txt, done){
+  const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta); done();
+}
+
+renderCover();
+</script>
+</body>
+</html>
