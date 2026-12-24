@@ -355,7 +355,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 function renderCover(){
   card.className='card fade';
   card.innerHTML = `
-    <div class="tag"><i></i>DAILY HABITS · v5.7</div>
+    <div class="tag"><i></i>DAILY HABITS · v5.8</div>
     <h1>日常小习惯探测器<br>彩虹指数测试</h1>
     <p class="lead">不问你“是不是 gay”——只问一些<b>鸡毛蒜皮的小事</b>：<br>你停在哪、存了什么、会多看谁一眼。<br>8 个假设 + 贝叶斯引擎现场算给你看，<b>纯属图一乐</b>。</p>
     <div class="modes">
@@ -470,7 +470,7 @@ function renderResult(){
 
   card.className='card fade';
   card.innerHTML = `
-    <div class="tag"><i></i>RESULT · 模型 v5.7<span class="modebadge">${label} · ${total}题</span></div>
+    <div class="tag"><i></i>RESULT · 模型 v5.8<span class="modebadge">${label} · ${total}题</span></div>
     <div style="font-size:40px;line-height:1">${v.emo}</div>
     <div class="verdict"><em>${esc(v.title)}</em></div>
     <div class="sub">${esc(v.desc)}</div>
@@ -533,40 +533,55 @@ function fallback(txt, done){
 
 
 /* ===== 保存截图：把结果卡片渲染成图片并下载 ===== */
-function ensureHtml2canvas(cb){
-  if(window.html2canvas) return cb();
-  const cv = document.createElement('canvas');
-  if(cv.getContext && cv.getContext('2d').getImageData){ /* canvas ok */ }
-  const sc = document.createElement('script');
-  sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
-  sc.onload = cb; sc.onerror = ()=>{ const s2=document.createElement('script'); s2.src='https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'; s2.onload=cb; document.head.appendChild(s2); };
-  document.head.appendChild(sc);
+function loadScript(src, okSrc){
+  return new Promise((res, rej)=>{
+    const sc = document.createElement('script');
+    sc.src = src;
+    sc.onload = ()=>res();
+    sc.onerror = ()=>{ if(okSrc){ const s2=document.createElement('script'); s2.src=okSrc; s2.onload=()=>res(); s2.onerror=()=>rej(new Error('load fail')); document.head.appendChild(s2); } else rej(new Error('load fail')); };
+    document.head.appendChild(sc);
+  });
 }
-function saveShot(btn){
+async function ensureLibs(){
+  if(!window.html2canvas) await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js');
+  if(!window.QRCode) await loadScript('https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js','https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js');
+}
+async function saveShot(btn){
   const t = btn.textContent;
   btn.textContent = '生成中…'; btn.disabled = true;
-  ensureHtml2canvas(function(){
-    // 临时水印条：把测试链接钉在卡片底部
-    const card = document.getElementById('card');
-    const wm = document.createElement('div');
-    wm.style.cssText = 'margin-top:14px;padding:10px 14px;border-radius:12px;background:rgba(167,139,250,.15);border:1px dashed rgba(167,139,250,.5);font-size:12px;color:#c9c2ff;text-align:center;letter-spacing:.04em';
-    wm.textContent = SITE_URL + ' · 日常小习惯探测器 v5.7';
-    card.appendChild(wm);
-    html2canvas(card, {backgroundColor:null, scale:2, useCORS:true}).then(function(canvas){
-      wm.remove();
-      const a = document.createElement('a');
-      a.download = '彩虹指数-' + Date.now() + '.png';
-      a.href = canvas.toDataURL('image/png');
-      a.click();
-      btn.textContent = '已保存 ✓';
-      setTimeout(()=>{ btn.textContent = t; btn.disabled = false; }, 1400);
-    }).catch(function(e){
-      wm.remove();
-      btn.textContent = '生成失败，改用长截图吧';
-      setTimeout(()=>{ btn.textContent = t; btn.disabled = false; }, 1800);
-      console.error(e);
-    });
-  });
+  try { await ensureLibs(); } catch(e){
+    btn.textContent = '组件加载失败，检查网络';
+    setTimeout(()=>{ btn.textContent = t; btn.disabled = false; }, 1800);
+    return;
+  }
+  const card = document.getElementById('card');
+  // 临时水印条：二维码 + 链接文字（渲染后移除）
+  const wm = document.createElement('div');
+  wm.style.cssText = 'margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(167,139,250,.15);border:1px dashed rgba(167,139,250,.5);display:flex;align-items:center;gap:14px;justify-content:center';
+  // 二维码（白底黑码，保证任何相机都能扫）
+  const qrBox = document.createElement('div');
+  qrBox.style.cssText = 'flex:0 0 auto;background:#ffffff;padding:6px;border-radius:8px';
+  try { new QRCode(qrBox, { text: SITE_URL, width: 84, height: 84, colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch(e){}
+  const txt = document.createElement('div');
+  txt.style.cssText = 'font-size:12.5px;color:#c9c2ff;line-height:1.7;text-align:left';
+  txt.innerHTML = '<div style="font-size:14px;font-weight:700;color:#e6e1ff">日常小习惯探测器 v5.8</div><div>扫码进入测试 · 或复制链接</div><div style="user-select:all">' + SITE_URL + '</div>';
+  wm.appendChild(qrBox); wm.appendChild(txt);
+  card.appendChild(wm);
+  try {
+    const canvas = await html2canvas(card, {backgroundColor:null, scale:2, useCORS:true});
+    wm.remove();
+    const a = document.createElement('a');
+    a.download = '彩虹指数-' + Date.now() + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    btn.textContent = '已保存 ✓';
+    setTimeout(()=>{ btn.textContent = t; btn.disabled = false; }, 1400);
+  } catch(e){
+    wm.remove();
+    btn.textContent = '生成失败，改用长截图吧';
+    setTimeout(()=>{ btn.textContent = t; btn.disabled = false; }, 1800);
+    console.error(e);
+  }
 }
 
 renderCover();
